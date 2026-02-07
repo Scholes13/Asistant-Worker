@@ -1,0 +1,52 @@
+# Moviestream - Cursor Rules
+
+## Project Context
+Moviestream adalah aplikasi untuk auto-download video dari berbagai sumber dan auto-upload ke Telegram Channel. Menggunakan modern stack: Next.js 14 + FastAPI + Supabase + Pyrogram.
+
+## Tech Stack Summary
+- Frontend: Next.js 14 (App Router), TypeScript, Tailwind, shadcn/ui, Zustand
+- Backend: FastAPI, Pydantic v2, Celery, Redis
+- Worker: Pyrogram (MTProto), yt-dlp, FFmpeg
+- Database: Supabase (PostgreSQL + Auth + Realtime)
+
+## Code Generation Rules
+
+### Python (FastAPI & Pyrogram)
+- Always use async/await for I/O operations
+- Use Pydantic v2 for all schemas
+- Use loguru for logging, not print()
+- Always handle FloodWait exception from Pyrogram
+- Add type hints to all functions
+- Use f-strings for string formatting
+
+### TypeScript (Next.js)
+- Use TypeScript strict mode
+- Prefer React Server Components
+- Use Zustand for client state, TanStack Query for server state
+- Use Supabase client from lib/supabase/client.ts
+- Follow shadcn/ui patterns for components
+
+### Database
+- All tables use UUID primary keys
+- Use Supabase RLS for security
+- Use JSONB for flexible fields (filters, settings)
+- Always include created_at, updated_at timestamps
+
+## Anti-Ban Rules (CRITICAL)
+When writing Pyrogram code:
+1. Add random delay after each upload: `await asyncio.sleep(random.uniform(25, 45))`
+2. Handle FloodWait: `except FloodWait as e: await asyncio.sleep(e.value)`
+3. Larger delay for big files (>500MB): 60-90 seconds
+4. Never do concurrent uploads to same channel
+
+## File Locations
+- API routes: apps/api/app/api/v1/
+- Pydantic schemas: apps/api/app/schemas/
+- Celery tasks: apps/api/app/tasks/
+- Pyrogram services: apps/worker/src/services/
+- Next.js pages: apps/web/src/app/
+- React components: apps/web/src/components/
+- Supabase migrations: supabase/migrations/
+
+## PRD Reference
+Full specification available at: docs/PRD.md

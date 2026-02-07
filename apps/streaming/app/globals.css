@@ -1,0 +1,46 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --surface: 5 5 8;
+  --surface-muted: 15 16 22;
+  --surface-soft: 27 29 38;
+  --accent: 227 9 20;
+  --accent-soft: 214 35 44;
+  --gold: 242 191 52;
+  --text-primary: 255 255 255;
+  --text-muted: 164 166 178;
+}
+
+body {
+  font-family: var(--font-display), "Space Grotesk", sans-serif;
+  color: rgb(var(--text-primary));
+  background:
+    radial-gradient(1200px 600px at -12% -8%, rgba(var(--accent), 0.24), transparent 54%),
+    radial-gradient(920px 420px at 106% 2%, rgba(30, 65, 255, 0.16), transparent 52%),
+    linear-gradient(180deg, rgb(4 5 9) 0%, rgb(5 6 12) 36%, rgb(3 3 6) 100%);
+  min-height: 100vh;
+}
+
+.cinema-grid {
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+  background-size: 42px 42px;
+}
+
+.glass-panel {
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: linear-gradient(180deg, rgba(26, 27, 36, 0.58), rgba(10, 10, 16, 0.66));
+  backdrop-filter: blur(10px);
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}

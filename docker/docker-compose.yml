@@ -1,0 +1,83 @@
+version: '3.8'
+
+services:
+  # ============================================
+  # FastAPI Backend
+  # ============================================
+  api:
+    build:
+      context: ../apps/api
+      dockerfile: ../../docker/Dockerfile.api
+    ports:
+      - "8000:8000"
+    environment:
+      - SUPABASE_URL=${SUPABASE_URL}
+      - SUPABASE_SERVICE_KEY=${SUPABASE_SERVICE_KEY}
+      - REDIS_URL=redis://redis:6379/0
+      - API_HOST=0.0.0.0
+      - API_PORT=8000
+      - CORS_ORIGINS=${CORS_ORIGINS:-http://localhost:3000}
+    depends_on:
+      - redis
+    volumes:
+      - ../apps/api:/app
+    restart: unless-stopped
+
+  # ============================================
+  # Celery Worker (for API tasks)
+  # ============================================
+  celery:
+    build:
+      context: ../apps/api
+      dockerfile: ../../docker/Dockerfile.api
+    command: celery -A app.tasks.celery_app worker --loglevel=info -Q mirror,download
+    environment:
+      - SUPABASE_URL=${SUPABASE_URL}
+      - SUPABASE_SERVICE_KEY=${SUPABASE_SERVICE_KEY}
+      - REDIS_URL=redis://redis:6379/0
+    depends_on:
+      - redis
+    volumes:
+      - ../apps/api:/app
+    restart: unless-stopped
+
+  # ============================================
+  # Pyrogram Worker (Telegram operations)
+  # ============================================
+  worker:
+    build:
+      context: ../apps/worker
+      dockerfile: ../../docker/Dockerfile.worker
+    environment:
+      - SUPABASE_URL=${SUPABASE_URL}
+      - SUPABASE_SERVICE_KEY=${SUPABASE_SERVICE_KEY}
+      - REDIS_URL=redis://redis:6379/0
+      - API_ID=${TELEGRAM_API_ID}
+      - API_HASH=${TELEGRAM_API_HASH}
+      - SESSION_STRING=${TELEGRAM_SESSION_STRING}
+      - TEMP_DIR=/tmp/moviestream
+    depends_on:
+      - redis
+    volumes:
+      - worker_temp:/tmp/moviestream
+    restart: unless-stopped
+
+  # ============================================
+  # Redis (Message Queue & Cache)
+  # ============================================
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    command: redis-server --appendonly yes
+    restart: unless-stopped
+
+volumes:
+  redis_data:
+  worker_temp:
+
+networks:
+  default:
+    name: moviestream
